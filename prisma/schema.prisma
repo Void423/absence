@@ -1,0 +1,170 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum statusSiswa {
+  hadir
+  sakit
+  izin
+  alfa
+}
+
+model Guru {
+  id        String   @id @default(uuid())
+  nip       String   @unique @db.VarChar(255)
+  name      String   @db.VarChar(255)
+  email     String   @unique @db.VarChar(255)
+  password  String   @db.VarChar(255)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  guruMapelKelas GuruMapelKelas[] // Relation to GuruMapelKelas
+
+  @@map("guru")
+}
+
+model Student {
+  id            String          @id @default(uuid())
+  id_kelas      String          @db.VarChar(255)
+  nisn          String          @unique @db.VarChar(255)
+  nis           String          @unique @db.VarChar(255)
+  name          String          @db.VarChar(255)
+  username      String          @db.VarChar(255)
+  password      String          @db.VarChar(255)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  /**
+   * Relation to Kelas
+   */
+  kelas         Kelas           @relation(fields: [id_kelas], references: [id])
+  nilai         Nilai[]
+  absensiDetail AbsensiDetail[]
+
+  @@map("student")
+}
+
+model Kelas {
+  id             String           @id @default(uuid())
+  name           String           @db.VarChar(255)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  /**
+   * Relattion
+   */
+  students       Student[]
+  guruMapelKelas GuruMapelKelas[] // Relation to GuruMapelKelas
+
+  @@map("kelas")
+}
+
+model Mapel {
+  id             String           @id @default(uuid())
+  name           String           @db.VarChar(255)
+  kkm            Decimal          @db.Decimal(5, 2)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  guruMapelKelas GuruMapelKelas[] // Relation to GuruMapelKelas
+
+  @@map("mapel")
+}
+
+model TahunAjaran {
+  id           String   @id @default(uuid())
+  tahunMulai   Int      @db.Integer
+  tahunSelesai Int      @db.Integer
+  isActive     Boolean  @db.Boolean
+  startDate    DateTime @db.Date
+  endDate      DateTime @db.Date
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  guruMapelKelas GuruMapelKelas[] // Relation to GuruMapelKelas
+
+  @@map("tahunAjaran")
+}
+
+model GuruMapelKelas {
+  id             String   @id @default(uuid())
+  id_guru        String   @db.VarChar(255)
+  id_mapel       String   @db.VarChar(255)
+  id_kelas       String   @db.VarChar(255)
+  id_tahunAjaran String   @db.VarChar(255)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  absensi Absensi[]
+  nilai   Nilai[]
+
+  // relation
+
+  guru        Guru        @relation(fields: [id_guru], references: [id])
+  mapel       Mapel       @relation(fields: [id_mapel], references: [id])
+  kelas       Kelas       @relation(fields: [id_kelas], references: [id])
+  tahunAjaran TahunAjaran @relation(fields: [id_tahunAjaran], references: [id])
+
+  @@map("guruMapelKelas")
+}
+
+model Absensi {
+  id                String   @id @default(uuid())
+  id_guruMapelKelas String   @db.VarChar(255)
+  tanggal           DateTime @db.Date
+  timeStart         DateTime @db.Time()
+  timeEnd           DateTime @db.Time()
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  guruMapelKelas GuruMapelKelas @relation(fields: [id_guruMapelKelas], references: [id])
+
+  absensiDetail AbsensiDetail[]
+
+  @@map("absensi")
+}
+
+model AbsensiDetail {
+  id              String      @id @default(uuid())
+  id_absensi      String      @db.VarChar(255)
+  id_student      String      @db.VarChar(255)
+  statusKehadiran statusSiswa
+  keterangan      String      @db.Text
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  // relation
+  absensi Absensi @relation(fields: [id_absensi], references: [id])
+  student Student @relation(fields: [id_student], references: [id])
+
+  @@map("absensiDetail")
+}
+
+model Nilai {
+  id                String   @id @default(uuid())
+  id_student        String   @db.VarChar(255)
+  id_guruMapelKelas String   @db.VarChar(255)
+  id_tipeNilai      String   @db.VarChar(255)
+  nilai             Decimal  @db.Decimal(5, 2)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  student        Student        @relation(fields: [id_student], references: [id])
+  guruMapelKelas GuruMapelKelas @relation(fields: [id_guruMapelKelas], references: [id])
+  tipeNilai      TipeNilai      @relation(fields: [id_tipeNilai], references: [id])
+
+  @@map("nilai")
+}
+
+model TipeNilai {
+  id          String   @id @default(uuid())
+  jenis_nilai String   @db.VarChar(255)
+  bobot       Decimal  @db.Decimal(5, 2)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  nilai Nilai[]
+
+  @@map("tipeNilai")
+}
